@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blueprint — AI Software Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d2540;--bg2:#10304f;--panel:#12365a;--line:#2d5a85;--cy:#8cc3e6;--ink:#efe9d8;--mute:#9fb6cc;--gold:#e6b95c;--r:14px}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Manrope,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;min-height:100vh;
+background-image:linear-gradient(rgba(140,195,230,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(140,195,230,.07) 1px,transparent 1px),linear-gradient(rgba(140,195,230,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(140,195,230,.035) 1px,transparent 1px);
+background-size:120px 120px,120px 120px,24px 24px,24px 24px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+header.hero{padding:72px 0 40px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:56px;color:var(--ink)}
+.brand svg{width:28px;height:28px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:400;font-size:clamp(2.2rem,5.5vw,4.1rem);line-height:1.08;letter-spacing:-.02em;max-width:15ch}
+.sub{color:var(--mute);max-width:56ch;margin-top:20px;font-size:1.05rem}
+.compose{margin-top:40px;background:rgba(9,29,50,.72);border:1px solid var(--line);border-radius:var(--r);padding:22px;backdrop-filter:blur(6px)}
+label.l{font-weight:600;font-size:.9rem;display:block;margin-bottom:8px}
+textarea{width:100%;min-height:120px;resize:vertical;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:inherit;font-size:1rem}
+textarea::placeholder{color:#6f8aa5}
+textarea:focus,select:focus,button:focus-visible,.tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-top:16px}
+.row>div{flex:1 1 220px}
+select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit}
+.btn{background:var(--gold);color:#1c2a3a;border:0;border-radius:10px;padding:13px 26px;font:inherit;font-weight:700;cursor:pointer;transition:transform .15s,filter .15s}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;color:var(--mute);font-size:.88rem}
+.chip{background:transparent;color:var(--cy);border:1px dashed var(--line);border-radius:99px;padding:5px 13px;font:inherit;font-size:.85rem;cursor:pointer}
+.chip:hover{border-style:solid;color:var(--ink)}
+#loader{display:none;margin:56px 0;text-align:center;color:var(--mute)}
+#loader .bar{height:3px;width:min(320px,70%);margin:18px auto 0;background:var(--line);border-radius:3px;overflow:hidden}
+#loader .bar i{display:block;height:100%;width:0;background:var(--gold);animation:fill 1.6s ease-out forwards}
+@keyframes fill{to{width:100%}}
+#result{display:none;padding-bottom:90px}
+.summary{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:end;margin:40px 0 22px}
+.summary h2{font-family:Fraunces,serif;font-weight:400;font-size:1.9rem}
+.summary p{color:var(--mute);font-size:.92rem}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px;background:rgba(9,29,50,.8);border:1px solid var(--line);border-radius:12px;position:sticky;top:10px;z-index:5;backdrop-filter:blur(8px);scrollbar-width:none}
+.tab{flex:0 0 auto;background:none;border:0;color:var(--mute);font:inherit;font-weight:600;font-size:.9rem;padding:9px 16px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{background:var(--ink);color:#16283b}
+.panel{display:none;margin-top:22px;animation:in .35s ease}
+.panel.on{display:block}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card h3{font-family:Fraunces,serif;font-weight:600;font-size:1.2rem;margin-bottom:4px}
+.card .note{color:var(--mute);font-size:.88rem;margin-bottom:12px}
+.pill{display:block;border:1px solid var(--line);border-radius:99px;padding:6px 14px;margin-top:8px;font-size:.9rem;background:rgba(9,29,50,.5)}
+.actor{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.actor b{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-family:Fraunces,serif}
+.scroll{overflow-x:auto;border-radius:var(--r);border:1px solid var(--line);background:var(--bg2)}
+pre{font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.7;padding:20px;overflow-x:auto;color:#d6e6f3}
+.k{color:var(--gold)}.c{color:#7f9bb6}
+.tools{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.tools span{color:var(--mute);font-size:.9rem}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 14px;font:inherit;font-size:.85rem;cursor:pointer}
+.ghost:hover{border-color:var(--cy)}
+.rg{margin-bottom:16px}
+.rg h4{font-family:Fraunces,serif;font-weight:600;font-size:1.05rem;margin:0 0 8px;text-transform:capitalize}
+.ep{display:grid;grid-template-columns:70px minmax(130px,1fr) 2fr;gap:12px;padding:9px 16px;border-top:1px solid rgba(45,90,133,.55);font-size:.88rem;align-items:center}
+.ep:first-child{border-top:0}
+.ep code{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:#d6e6f3}
+.m{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:500;text-align:center;border-radius:6px;padding:3px 0}
+.GET{background:rgba(140,195,230,.18);color:var(--cy)}.POST{background:rgba(230,185,92,.2);color:var(--gold)}.PUT{background:rgba(190,160,235,.2);color:#cdb7f2}.DELETE{background:rgba(240,130,120,.2);color:#f4a39b}
+.ep span{color:var(--mute)}
+.gantt{display:grid;gap:12px}
+.ph{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:center}
+.ph strong{font-size:.92rem}.ph small{display:block;color:var(--mute);font-weight:400}
+.track{position:relative;height:34px;background:rgba(9,29,50,.55);border-radius:8px}
+.track i{position:absolute;top:4px;bottom:4px;border-radius:6px;background:linear-gradient(90deg,var(--cy),var(--gold));display:flex;align-items:center;padding-left:10px;font-style:normal;font-size:.76rem;font-weight:700;color:#14263a;white-space:nowrap}
+.tot{margin-top:16px;color:var(--mute);font-size:.92rem}
+.tot b{color:var(--gold);font-family:Fraunces,serif;font-size:1.3rem}
+svg text{font-family:Manrope,sans-serif}
+footer{text-align:center;color:#6f8aa5;font-size:.82rem;padding:30px 0 50px}
+@media(max-width:640px){.ph{grid-template-columns:1fr;gap:6px}.ep{grid-template-columns:62px 1fr}.ep span{grid-column:1/-1}header.hero{padding-top:40px}.brand{margin-bottom:36px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- Cover & chapter headings (hidden on screen) ---------- */
+#cover,#intro,.sec{display:none}
+
+/* ---------- PRINT / PDF ---------- */
+@media print{
+@page{size:A4;margin:22mm 17mm 20mm;
+  @top-left{content:"BLUEPRINT";font:500 7pt 'JetBrains Mono',monospace;letter-spacing:.28em;color:#b8861f}
+  @top-right{content:"Dokumen Rancangan Sistem";font:italic 400 8.5pt Fraunces,Georgia,serif;color:#7a8da1}
+  @bottom-center{content:counter(page);font:400 10pt Fraunces,Georgia,serif;color:#0d2540}}
+@page :first{margin:0;@top-left{content:none}@top-right{content:none}@bottom-center{content:none}}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+:root{--bg:#fbf8f1;--bg2:#fff;--panel:#fff;--line:#e3dac4;--cy:#1f5f93;--ink:#0d2540;--mute:#5a7088;--gold:#b8861f}
+html,body{background:#fbf8f1}
+body{background-image:none;color:#0d2540;font-size:10pt;line-height:1.55}
+.wrap{max-width:none;padding:0}
+header.hero,#loader,.summary,.tabs,footer,.tools button{display:none!important}
+.tools{margin-bottom:6px}.tools span{color:#5a7088;font-size:8.5pt}
+
+/* Sampul */
+#cover{display:flex;flex-direction:column;justify-content:space-between;height:296mm;padding:26mm 22mm 22mm;position:relative;overflow:hidden;break-after:page;color:#efe9d8;background:#0d2540;
+ background-image:linear-gradient(rgba(140,195,230,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(140,195,230,.12) 1px,transparent 1px),linear-gradient(rgba(140,195,230,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,195,230,.05) 1px,transparent 1px);background-size:30mm 30mm,30mm 30mm,6mm 6mm,6mm 6mm}
+#cover::before{content:"";position:absolute;inset:10mm;border:.3mm solid rgba(230,185,92,.7);outline:.2mm solid rgba(230,185,92,.35);outline-offset:1.6mm;pointer-events:none}
+#cover::after{content:"";position:absolute;right:-48mm;bottom:38mm;width:130mm;height:130mm;border-radius:50%;border:.3mm dashed rgba(140,195,230,.3);box-shadow:0 0 0 12mm rgba(140,195,230,.04),0 0 0 13mm rgba(140,195,230,.14)}
+.cv-top{display:flex;align-items:center;gap:10px;font:600 12pt Manrope,sans-serif;position:relative;z-index:1}
+.cv-top span{margin-left:auto;font:500 7.5pt 'JetBrains Mono',monospace;letter-spacing:.22em;text-transform:uppercase;color:#9fb6cc}
+.cv-mid{position:relative;z-index:1}
+.cv-mid small{font:500 8.5pt 'JetBrains Mono',monospace;letter-spacing:.32em;text-transform:uppercase;color:#e6b95c}
+.cv-mid h2{font:400 50pt/1.02 Fraunces,Georgia,serif;margin:8mm 0 8mm;max-width:12ch;letter-spacing:-.025em}
+.cv-rule{display:block;width:26mm;height:.8mm;background:#e6b95c;margin-bottom:8mm}
+.cv-mid p{max-width:100mm;color:#b6c9da;font:italic 400 12pt/1.6 Fraunces,Georgia,serif}
+.cv-bot{position:relative;z-index:1}
+.cv-meta{display:grid;grid-template-columns:repeat(4,1fr);border-top:.3mm solid rgba(230,185,92,.7)}
+.cv-meta div{padding:5mm 0 0 4mm;border-left:.2mm solid rgba(140,195,230,.25)}
+.cv-meta div:first-child{border-left:0;padding-left:0}
+.cv-meta div b{display:block;font:400 20pt Fraunces,serif;color:#efe9d8}
+.cv-meta div span{font:500 7pt 'JetBrains Mono',monospace;color:#9fb6cc;text-transform:uppercase;letter-spacing:.16em}
+.cv-foot{display:flex;justify-content:space-between;margin-top:10mm;font:500 7.5pt 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7f9bb6}
+
+/* Halaman ringkasan / daftar isi */
+#intro{display:block;break-after:page}
+#intro .eyebrow{font:500 8pt 'JetBrains Mono',monospace;letter-spacing:.3em;text-transform:uppercase;color:#b8861f}
+#intro h2{font:400 30pt/1.1 Fraunces,Georgia,serif;margin:3mm 0 6mm;color:#0d2540}
+.in-lead{max-width:125mm;color:#5a7088;font:italic 400 11.5pt/1.6 Fraunces,serif;margin-bottom:9mm}
+.in-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin-bottom:11mm}
+.in-stats div{background:#0d2540;color:#efe9d8;border-radius:3mm;padding:5mm 5mm 4mm;border-bottom:.9mm solid #e6b95c}
+.in-stats b{display:block;font:400 20pt Fraunces,serif}
+.in-stats span{font:500 6.8pt 'JetBrains Mono',monospace;letter-spacing:.15em;text-transform:uppercase;color:#9fb6cc}
+.in-toc{list-style:none;padding:0;margin:0}
+.in-toc li{display:grid;grid-template-columns:16mm 1fr;gap:4mm;padding:4.2mm 0;border-top:.2mm solid #d9cfb8;break-inside:avoid}
+.in-toc li:last-child{border-bottom:.2mm solid #d9cfb8}
+.in-toc i{font:300 22pt/1 Fraunces,serif;color:#d9b565;font-style:normal}
+.in-toc b{display:block;font:400 14pt Fraunces,serif;color:#0d2540}
+.in-toc span{font-size:9pt;color:#5a7088}
+
+/* Pembuka bab */
+.panel{display:block!important;margin:0;animation:none;break-before:page}
+.sec{display:block;position:relative;padding:0 0 8mm;margin-bottom:9mm;border-bottom:.25mm solid #d9cfb8}
+.sec::after{content:"";position:absolute;left:0;bottom:-.5mm;width:26mm;height:.9mm;background:#b8861f}
+.sec i{display:block;font:300 58pt/.95 Fraunces,Georgia,serif;color:#e3c98c;font-style:normal;letter-spacing:-.03em}
+.sec h2{font:400 30pt/1.1 Fraunces,Georgia,serif;color:#0d2540;margin-top:1mm}
+.sec p{margin-top:3mm;max-width:125mm;color:#5a7088;font:italic 400 11pt/1.55 Fraunces,serif}
+
+/* Komponen */
+.grid{grid-template-columns:repeat(2,1fr);gap:5mm}
+.card,.ep,.rg,.ph{break-inside:avoid}
+.card{background:#fff;border:.25mm solid #e3dac4;border-top:.8mm solid #b8861f;border-radius:2.5mm;padding:5mm}
+.card h3{color:#0d2540;font-size:13pt}.card .note{color:#5a7088}
+.pill{background:none;border:0;border-bottom:.2mm solid #efe8d6;border-radius:0;padding:5px 0 5px 14px;margin:0;color:#0d2540;position:relative;font-size:9.5pt}
+.pill:last-child{border-bottom:0}
+.pill::before{content:"";position:absolute;left:1px;top:12px;width:4px;height:4px;background:#b8861f;transform:rotate(45deg)}
+.actor b{background:#0d2540;color:#e6b95c;border-color:#b8861f}
+.scroll{background:#fff;border:.25mm solid #e3dac4;border-radius:2.5mm;overflow:hidden}
+.scroll:has(pre){background:#0d2540;border-color:#0d2540}
+.scroll svg{background:#0d2540;min-width:0!important;width:100%!important;height:auto}
+pre{font-size:7.4pt;line-height:1.55;color:#d6e6f3;white-space:pre-wrap;padding:6mm}
+.rg{margin-bottom:6mm}
+.rg h4{color:#0d2540;font:600 12pt Fraunces,serif;border-left:1.1mm solid #b8861f;padding-left:3mm}
+.ep{border-top:.2mm solid #efe8d6;padding:7px 12px}
+.ep:nth-child(even){background:#fbf8f1}
+.ep code{color:#0d2540}.ep span{color:#5a7088}
+.GET{background:#dcebf7;color:#1f5f93}.POST{background:#faedcf;color:#8a5f0d}.PUT{background:#e9e0f8;color:#5b3fa0}.DELETE{background:#fbe0dd;color:#b13a2e}
+.m{color:inherit}
+.track{background:#efe8d6;height:9mm}.track i{background:linear-gradient(90deg,#0d2540,#2d5a85);color:#fff}
+.ph strong{color:#0d2540}.ph small{color:#5a7088}
+.tot{color:#5a7088;font-size:9pt}.tot b{color:#b8861f}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="#e6b95c" stroke-width="1.6"><path d="M4 26V8l12-4 12 4v18M4 26h24M10 26V14h12v12M16 4v10"/></svg>Blueprint</div>
+  <h1>Rancang sistem sebelum menulis kode.</h1>
+  <p class="sub">Ceritakan aplikasi yang ingin kamu buat. Blueprint menyusun use case, ERD, skema database, API, struktur folder, tech stack, arsitektur, dan timeline dalam satu dokumen.</p>
+  <form class="compose" id="form">
+    <label class="l" for="desc">Deskripsi aplikasi</label>
+    <textarea id="desc" placeholder="Contoh: Aplikasi marketplace tempat penjual membuka toko, menjual produk, dan pembeli bisa checkout dengan pembayaran online."></textarea>
+    <div class="chips">Coba contoh:
+      <button type="button" class="chip" data-t="Marketplace tempat penjual membuka toko dan pembeli checkout dengan pembayaran online">Toko online</button>
+      <button type="button" class="chip" data-t="Aplikasi booking jadwal klinik, pasien reservasi dokter dan membayar konsultasi">Booking klinik</button>
+      <button type="button" class="chip" data-t="Platform kursus online dengan video pelajaran, kuis, dan sertifikat untuk siswa">Kursus online</button>
+      <button type="button" class="chip" data-t="Aplikasi komunitas sosial untuk posting, komentar, like, dan follow teman">Jejaring sosial</button>
+      <button type="button" class="chip" data-t="Aplikasi manajemen proyek dan tugas tim dengan papan kanban">Manajemen tugas</button>
+    </div>
+    <div class="row">
+      <div><label class="l" for="stack">Teknologi pilihan</label>
+        <select id="stack"><option value="next">Next.js (fullstack)</option><option value="node">Node.js Express + React</option><option value="laravel">Laravel + Inertia/Vue</option></select></div>
+      <button class="btn" type="submit">Buat blueprint</button>
+    </div>
+  </form>
+</header>
+
+<div id="loader"><div>Menganalisis kebutuhan dan menyusun rancangan…</div><div class="bar"><i></i></div></div>
+
+<main id="result">
+  <section id="cover" aria-hidden="true">
+    <div class="cv-top">
+      <svg viewBox="0 0 32 32" fill="none" stroke="#e6b95c" stroke-width="1.6" width="30" height="30"><path d="M4 26V8l12-4 12 4v18M4 26h24M10 26V14h12v12M16 4v10"/></svg>
+      <b>Blueprint</b><span>Dokumen Rancangan Sistem</span>
+    </div>
+    <div class="cv-mid">
+      <small id="cv-kind"></small>
+      <h2 id="cv-title"></h2>
+      <i class="cv-rule"></i>
+      <p id="cv-desc"></p>
+    </div>
+    <div class="cv-bot">
+      <div class="cv-meta" id="cv-meta"></div>
+      <div class="cv-foot"><span id="cv-date"></span><span>Versi 1.0 · Draf awal</span></div>
+    </div>
+  </section>
+  <section id="intro" aria-hidden="true"></section>
+
+  <div class="summary"><div><h2 id="title"></h2><p id="meta"></p></div><button class="ghost" id="print">Cetak / simpan PDF</button></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <section class="panel" id="p-usecase"></section>
+  <section class="panel" id="p-erd"></section>
+  <section class="panel" id="p-db"></section>
+  <section class="panel" id="p-api"></section>
+  <section class="panel" id="p-folder"></section>
+  <section class="panel" id="p-tech"></section>
+  <section class="panel" id="p-arch"></section>
+  <section class="panel" id="p-time"></section>
+</main>
+<footer>Prototype berbasis aturan (rule-based). Sambungkan ke API LLM untuk hasil yang sepenuhnya dinamis.</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const U=['name:str','email:str','password:str','role:enum'];
+
+const DOMAINS={
+ecommerce:{label:'E-commerce / Marketplace',kw:['toko','jual','produk','belanja','marketplace','checkout','keranjang','ecommerce','e-commerce','shop'],
+ actors:{Pembeli:['Registrasi & login','Cari dan filter produk','Kelola keranjang','Checkout & bayar','Lacak pesanan','Beri ulasan'],Penjual:['Kelola produk','Atur stok','Proses pesanan','Lihat laporan penjualan'],Admin:['Verifikasi penjual','Kelola kategori','Pantau transaksi']},
+ tables:{users:U,categories:['name:str','slug:str'],products:['user_id:fk:users','category_id:fk:categories','name:str','description:text','price:dec','stock:int'],orders:['user_id:fk:users','total:dec','status:enum'],order_items:['order_id:fk:orders','product_id:fk:products','qty:int','price:dec'],payments:['order_id:fk:orders','method:str','status:enum','paid_at:ts'],reviews:['user_id:fk:users','product_id:fk:products','rating:int','comment:text']},
+ extra:[['POST','/orders/checkout','Buat pesanan dari keranjang'],['POST','/payments/webhook','Terima notifikasi gateway pembayaran'],['GET','/sellers/me/reports','Laporan penjualan penjual']],
+ ext:['Payment Gateway','Kurir / Ongkir']},
+booking:{label:'Booking / Reservasi',kw:['booking','reservasi','jadwal','klinik','hotel','dokter','salon','appointment','janji'],
+ actors:{Pelanggan:['Registrasi & login','Lihat layanan','Pilih jadwal','Booking & bayar','Batalkan / ubah jadwal','Beri ulasan'],'Penyedia Layanan':['Kelola layanan','Atur jadwal & kuota','Konfirmasi booking','Lihat pendapatan'],Admin:['Kelola penyedia','Pantau transaksi']},
+ tables:{users:U,services:['user_id:fk:users','name:str','description:text','duration:int','price:dec'],schedules:['service_id:fk:services','start_at:ts','end_at:ts','quota:int'],bookings:['user_id:fk:users','schedule_id:fk:schedules','status:enum','notes:text'],payments:['booking_id:fk:bookings','amount:dec','status:enum','paid_at:ts'],reviews:['booking_id:fk:bookings','rating:int','comment:text']},
+ extra:[['GET','/schedules/available','Cek slot jadwal yang tersedia'],['POST','/bookings/:id/cancel','Batalkan booking'],['POST','/payments/webhook','Terima notifikasi pembayaran']],
+ ext:['Payment Gateway','Email / WhatsApp Reminder']},
+lms:{label:'Platform Belajar (LMS)',kw:['kursus','belajar','kelas','sekolah','siswa','course','kuis','sertifikat','materi','murid'],
+ actors:{Siswa:['Registrasi & login','Telusuri kursus','Daftar kursus','Tonton materi','Kerjakan kuis','Unduh sertifikat'],Instruktur:['Buat kursus','Unggah materi','Buat kuis','Pantau progres siswa'],Admin:['Moderasi kursus','Kelola pengguna','Lihat laporan']},
+ tables:{users:U,courses:['user_id:fk:users','title:str','description:text','price:dec','level:enum'],lessons:['course_id:fk:courses','title:str','video_url:str','position:int'],enrollments:['user_id:fk:users','course_id:fk:courses','progress:int'],quizzes:['course_id:fk:courses','title:str','pass_score:int'],certificates:['enrollment_id:fk:enrollments','code:str','issued_at:ts']},
+ extra:[['POST','/courses/:id/enroll','Daftar ke kursus'],['PUT','/lessons/:id/progress','Simpan progres belajar'],['GET','/certificates/:code/verify','Verifikasi sertifikat']],
+ ext:['Video Hosting / CDN','Payment Gateway']},
+social:{label:'Jejaring Sosial / Komunitas',kw:['sosial','post','komunitas','follow','like','chat','feed','teman','posting','komentar'],
+ actors:{Member:['Registrasi & login','Buat posting','Like & komentar','Follow pengguna','Lihat feed','Terima notifikasi'],Moderator:['Tinjau laporan','Hapus konten'],Admin:['Kelola pengguna','Lihat statistik']},
+ tables:{users:U,posts:['user_id:fk:users','content:text','image_url:str'],comments:['post_id:fk:posts','user_id:fk:users','body:text'],likes:['post_id:fk:posts','user_id:fk:users'],follows:['follower_id:fk:users','following_id:fk:users'],notifications:['user_id:fk:users','type:enum','is_read:bool']},
+ extra:[['GET','/feed','Feed dari pengguna yang diikuti'],['POST','/users/:id/follow','Follow / unfollow pengguna'],['POST','/posts/:id/like','Like / unlike posting']],
+ ext:['Object Storage (gambar)','Push Notification']},
+task:{label:'Manajemen Proyek & Tugas',kw:['task','proyek','project','todo','tugas','kanban','tim','sprint'],
+ actors:{Anggota:['Registrasi & login','Lihat tugas saya','Ubah status tugas','Komentar & lampiran'],Manajer:['Buat proyek','Undang anggota','Tetapkan tugas','Pantau progres'],Admin:['Kelola organisasi','Lihat laporan']},
+ tables:{users:U,projects:['owner_id:fk:users','name:str','description:text'],members:['project_id:fk:projects','user_id:fk:users','role:enum'],tasks:['project_id:fk:projects','assignee_id:fk:users','title:str','description:text','status:enum','priority:enum','due_date:date'],comments:['task_id:fk:tasks','user_id:fk:users','body:text'],attachments:['task_id:fk:tasks','file_url:str']},
+ extra:[['POST','/projects/:id/invite','Undang anggota ke proyek'],['PUT','/tasks/:id/status','Pindahkan tugas antar kolom'],['GET','/projects/:id/board','Papan kanban proyek']],
+ ext:['Email Service','WebSocket (realtime)']},
+generic:{label:'Aplikasi Web Umum',kw:[],
+ actors:{Pengguna:['Registrasi & login','Kelola data pribadi','Lihat & cari data','Buat dan ubah data'],Admin:['Kelola pengguna','Kelola kategori','Lihat log aktivitas']},
+ tables:{users:U,categories:['name:str','slug:str'],records:['user_id:fk:users','category_id:fk:categories','title:str','description:text','status:enum'],activity_logs:['user_id:fk:users','action:str']},
+ extra:[['GET','/records/search','Pencarian data dengan filter']],ext:['Email Service','Object Storage']}
+};
+
+const STACKS={
+next:{fe:'Next.js + React + Tailwind CSS',be:'Next.js Route Handlers (TypeScript)',db:'PostgreSQL + Prisma ORM',auth:'Auth.js (JWT / session)',dep:'Vercel + Neon / Supabase',tools:'ESLint, Vitest, GitHub Actions',why:'Satu codebase untuk UI dan API, paling cepat untuk MVP.'},
+node:{fe:'React + Vite + Tailwind CSS',be:'Node.js + Express (TypeScript)',db:'PostgreSQL + Prisma ORM',auth:'JWT + bcrypt',dep:'Vercel (FE) + Railway / Render (BE)',tools:'Zod, Jest, Docker, GitHub Actions',why:'Frontend dan backend terpisah, mudah dipecah jadi tim.'},
+laravel:{fe:'Vue 3 + Inertia.js + Tailwind CSS',be:'Laravel 11 (PHP 8.3)',db:'MySQL / PostgreSQL + Eloquent',auth:'Laravel Sanctum / Breeze',dep:'VPS + Nginx, atau Laravel Forge',tools:'Pest, Laravel Pint, GitHub Actions',why:'Fitur bawaan lengkap: auth, queue, validasi, migrasi.'}
+};
+
+const TYPE={str:'VARCHAR(255)',text:'TEXT',int:'INTEGER',dec:'NUMERIC(12,2)',bool:'BOOLEAN',ts:'TIMESTAMP',date:'DATE',enum:'VARCHAR(30)'};
+const parse=t=>Object.fromEntries(Object.entries(t).map(([n,f])=>[n,f.map(x=>{const [a,b,c]=x.split(':');return{name:a,type:b,ref:c}})]));
+const singular=s=>s.replace(/ies$/,'y').replace(/s$/,'');
+
+function detect(text){
+  const t=text.toLowerCase();let best='generic',max=0;
+  for(const [k,d] of Object.entries(DOMAINS)){const s=d.kw.filter(w=>t.includes(w)).length;if(s>max){max=s;best=k}}
+  return best;
+}
+
+/* ---------- Generators ---------- */
+function useCase(d){
+  return `<div class="grid">${Object.entries(d.actors).map(([a,u])=>`<div class="card"><div class="actor"><b>${a[0]}</b><div><h3>${a}</h3><div class="note" style="margin:0">${u.length} use case</div></div></div>${u.map(x=>`<span class="pill">${x}</span>`).join('')}</div>`).join('')}</div>`;
+}
+
+function erd(tables){
+  const names=Object.keys(tables),W=210,RH=24,HH=34,GX=70,GY=50,cols=3,pos={};
+  let y=20,rowH=0;
+  names.forEach((n,i)=>{const c=i%cols,h=HH+(tables[n].length+1)*RH;if(c===0&&i>0){y+=rowH+GY;rowH=0}rowH=Math.max(rowH,h);pos[n]={x:20+c*(W+GX),y,h}});
+  const H=y+rowH+20,Wd=20+cols*(W+GX)-GX+20;
+  let lines='',boxes='';
+  names.forEach(n=>tables[n].filter(f=>f.type==='fk'&&f.ref!==n).forEach(f=>{
+    const a=pos[f.ref],b=pos[n];if(!a)return;
+    const ca={x:a.x+W/2,y:a.y+a.h/2},cb={x:b.x+W/2,y:b.y+b.h/2},dx=cb.x-ca.x,dy=cb.y-ca.y;
+    const clip=(c,h,s)=>{const t=Math.min(Math.abs(dx)>0?(W/2)/Math.abs(dx):1e9,Math.abs(dy)>0?(h/2)/Math.abs(dy):1e9);return{x:c.x+s*dx*t,y:c.y+s*dy*t}};
+    const p1=clip(ca,a.h,1),p2=clip(cb,b.h,-1);
+    lines+=`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#8cc3e6" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <text x="${p1.x+(dx>=0?6:-14)}" y="${p1.y+(dy>=0?14:-6)}" fill="#e6b95c" font-size="12" font-weight="700">1</text>
+    <text x="${p2.x+(dx>=0?-14:6)}" y="${p2.y+(dy>=0?-6:14)}" fill="#e6b95c" font-size="12" font-weight="700">N</text>`;
+  }));
+  names.forEach(n=>{const p=pos[n];
+    boxes+=`<g><rect x="${p.x}" y="${p.y}" width="${W}" height="${p.h}" rx="10" fill="#12365a" stroke="#8cc3e6" stroke-width="1.2"/>
+    <path d="M${p.x} ${p.y+HH}H${p.x+W}" stroke="#2d5a85"/><text x="${p.x+14}" y="${p.y+22}" fill="#efe9d8" font-size="14" font-weight="700">${n}</text>`;
+    [{name:'id',type:'pk'},...tables[n],{name:'created_at',type:'ts'}].forEach((f,i)=>{
+      const yy=p.y+HH+(i+1)*RH-8;
+      boxes+=`<text x="${p.x+14}" y="${yy}" fill="${f.type==='pk'?'#e6b95c':f.type==='fk'?'#8cc3e6':'#cfe0ee'}" font-size="12">${f.name}</text><text x="${p.x+W-12}" y="${yy}" text-anchor="end" fill="#7f9bb6" font-size="11">${f.type==='fk'?'FK':f.type==='pk'?'PK':f.type}</text>`});
+    boxes+='</g>'});
+  return `<div class="scroll"><svg viewBox="0 0 ${Wd} ${H}" style="min-width:${Math.min(Wd,760)}px;width:100%;display:block">${lines}${boxes}</svg></div>
+  <p class="tot">Garis putus-putus menunjukkan relasi satu-ke-banyak (1 : N) dari tabel induk ke tabel anak.</p>`;
+}
+
+function sql(tables){
+  return Object.entries(tables).map(([n,f])=>{
+    const cols=['  id UUID PRIMARY KEY DEFAULT gen_random_uuid()'];
+    f.forEach(x=>{
+      if(x.type==='fk')cols.push(`  ${x.name} UUID NOT NULL REFERENCES ${x.ref}(id) ON DELETE CASCADE`);
+      else cols.push(`  ${x.name} ${TYPE[x.type]}${x.name==='email'?' UNIQUE':''}${x.type==='text'?'':' NOT NULL'}`)});
+    cols.push('  created_at TIMESTAMP NOT NULL DEFAULT now()');
+    return `<span class="k">CREATE TABLE</span> ${n} (\n${cols.join(',\n')}\n);`}).join('\n\n');
+}
+
+function api(tables,d){
+  const g=[{n:'auth',r:[['POST','/auth/register','Daftar akun baru'],['POST','/auth/login','Masuk dan dapatkan token'],['GET','/auth/me','Profil pengguna yang login']]}];
+  Object.keys(tables).filter(n=>n!=='users').forEach(n=>{const s=singular(n).replace(/_/g,' ');
+    g.push({n:n.replace(/_/g,' '),r:[['GET','/'+n,`Daftar ${n.replace(/_/g,' ')}`],['GET',`/${n}/:id`,`Detail ${s}`],['POST','/'+n,`Tambah ${s}`],['PUT',`/${n}/:id`,`Ubah ${s}`],['DELETE',`/${n}/:id`,`Hapus ${s}`]]})});
+  g.push({n:'aksi khusus',r:d.extra});
+  return g.map(x=>`<div class="rg"><h4>${x.n}</h4><div class="scroll">${x.r.map(r=>`<div class="ep"><span class="m ${r[0]}">${r[0]}</span><code>/api${r[1]}</code><span>${r[2]}</span></div>`).join('')}</div></div>`).join('');
+}
+
+function tree(o,pre=''){
+  const k=Object.keys(o);
+  return k.map((n,i)=>{const last=i===k.length-1,line=pre+(last?'└── ':'├── ');
+    const dir=o[n]!==null;
+    return `${line}${dir?`<span class="k">${n}/</span>`:n}\n`+(dir?tree(o[n],pre+(last?'    ':'│   ')):'')}).join('');
+}
+function folders(st,tables){
+  const names=Object.keys(tables).filter(n=>n!=='users');
+  const mk=(f)=>Object.fromEntries(names.map(n=>[f(n),null]));
+  let root;
+  if(st==='next')root={prisma:{'schema.prisma':null,migrations:{}},src:{app:{'(auth)':{login:{},register:{}},'(dashboard)':Object.fromEntries(names.map(n=>[n,null])),api:{auth:{},...Object.fromEntries(names.map(n=>[n,{'route.ts':null}]))}},components:{ui:{},forms:{},layout:{}},lib:{'db.ts':null,'auth.ts':null,'validators.ts':null},services:mk(n=>n+'.service.ts'),types:{}},public:{},'.env.example':null,'package.json':null};
+  else if(st==='node')root={client:{src:{pages:{},components:{},hooks:{},services:{'api.ts':null},store:{}}},server:{prisma:{'schema.prisma':null},src:{routes:mk(n=>n+'.routes.ts'),controllers:mk(n=>n+'.controller.ts'),services:mk(n=>n+'.service.ts'),middlewares:{'auth.ts':null,'error.ts':null},validators:{},config:{},'app.ts':null,'server.ts':null}},'docker-compose.yml':null,'.env.example':null};
+  else root={app:{Http:{Controllers:mk(n=>singular(n).replace(/(^|_)(\w)/g,(_,a,b)=>b.toUpperCase())+'Controller.php'),Middleware:{},Requests:{}},Models:Object.fromEntries(['User',...names.map(n=>singular(n).replace(/(^|_)(\w)/g,(_,a,b)=>b.toUpperCase()))].map(m=>[m+'.php',null])),Services:{}},database:{migrations:{},seeders:{},factories:{}},resources:{js:{Pages:{},Components:{},Layouts:{}},views:{}},routes:{'web.php':null,'api.php':null},tests:{Feature:{},Unit:{}},'.env.example':null,'composer.json':null};
+  return tree({'nama-proyek':root});
+}
+
+function tech(st,d){
+  const s=STACKS[st];
+  const rows=[['Frontend',s.fe],['Backend',s.be],['Database',s.db],['Autentikasi',s.auth],['Deployment',s.dep],['Tools',s.tools],['Layanan eksternal',d.ext.join(', ')]];
+  return `<div class="grid">${rows.map(r=>`<div class="card"><div class="note" style="margin-bottom:6px">${r[0]}</div><h3>${r[1]}</h3></div>`).join('')}</div><p class="tot">${s.why}</p>`;
+}
+
+function arch(st,d){
+  const s=STACKS[st];
+  const nodes=[['Klien','Web / Mobile',s.fe.split(' + ')[0]],['Gateway','HTTPS · CDN','Nginx / Edge'],['Aplikasi','Routes → Service → Repo',s.be.split(' (')[0]],['Data','PostgreSQL · Cache','Redis (opsional)']];
+  let o=`<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8z" fill="#e6b95c"/></marker></defs>`;
+  nodes.forEach((n,i)=>{const x=20+i*225;
+    o+=`<rect x="${x}" y="40" width="190" height="110" rx="12" fill="#12365a" stroke="#8cc3e6"/><text x="${x+95}" y="76" text-anchor="middle" fill="#efe9d8" font-size="16" font-weight="700">${n[0]}</text><text x="${x+95}" y="102" text-anchor="middle" fill="#cfe0ee" font-size="12">${n[1]}</text><text x="${x+95}" y="126" text-anchor="middle" fill="#e6b95c" font-size="12">${n[2]}</text>`;
+    if(i<3)o+=`<line x1="${x+192}" y1="95" x2="${x+221}" y2="95" stroke="#e6b95c" stroke-width="1.6" marker-end="url(#ar)"/>`});
+  d.ext.forEach((e,i)=>{const x=470+i*225;
+    o+=`<rect x="${x-20}" y="220" width="200" height="60" rx="12" fill="none" stroke="#8cc3e6" stroke-dasharray="5 4"/><text x="${x+80}" y="256" text-anchor="middle" fill="#cfe0ee" font-size="13">${e}</text><path d="M${x+80} 220V152" stroke="#e6b95c" stroke-width="1.4" stroke-dasharray="4 3"/>`});
+  o+=`<text x="20" y="250" fill="#7f9bb6" font-size="12">Layanan eksternal</text>`;
+  return `<div class="scroll"><svg viewBox="0 0 920 310" style="min-width:760px;width:100%;display:block">${o}</svg></div>
+  <div class="grid" style="margin-top:16px"><div class="card"><h3>Pola arsitektur</h3><p class="note" style="margin:0">Layered architecture (monolith modular). Cukup untuk MVP dan mudah dipecah menjadi service nanti.</p></div><div class="card"><h3>Keamanan dasar</h3><p class="note" style="margin:0">Hash password, validasi input, rate limiting, CORS terbatas, dan role-based access control.</p></div><div class="card"><h3>Skalabilitas</h3><p class="note" style="margin:0">Tambahkan cache untuk data yang sering dibaca, antrean untuk tugas berat, dan indeks pada kolom relasi.</p></div></div>`;
+}
+
+function timeline(d,n){
+  const core=Math.max(2,Math.ceil(n*.6));
+  const ph=[['Riset & desain','Wireframe, ERD final',1],['Setup & autentikasi','Repo, CI, login, role',1],['Fitur inti','CRUD & alur utama',core],['Integrasi','Pembayaran / layanan eksternal',1+(d.ext.length>1?1:0)],['Testing & perbaikan','QA, bug fixing, keamanan',1],['Deploy & rilis','Produksi, monitoring',1]];
+  const total=ph.reduce((a,p)=>a+p[2],0);let st=0;
+  return `<div class="card"><div class="gantt">${ph.map((p,i)=>{const l=st/total*100,w=p[2]/total*100;st+=p[2];
+    return `<div class="ph"><strong>${i+1}. ${p[0]}<small>${p[1]}</small></strong><div class="track"><i style="left:${l}%;width:${w}%;min-width:70px">${p[2]} minggu</i></div></div>`}).join('')}</div>
+  <p class="tot">Estimasi total <b>${total} minggu</b> untuk 1–2 developer. Angka ini perkiraan awal dan menyesuaikan pengalaman tim.</p></div>`;
+}
+
+/* ---------- Render ---------- */
+const TABS=[['usecase','Use Case'],['erd','ERD'],['db','Database'],['api','API'],['folder','Folder'],['tech','Tech Stack'],['arch','Arsitektur'],['time','Timeline']];
+function copyBox(id,label,html){return `<div class="tools"><span>${label}</span><button class="ghost" data-copy="${id}">Salin</button></div><div class="scroll"><pre id="${id}">${html}</pre></div>`}
+
+function build(text,st){
+  const key=detect(text),d=DOMAINS[key],tables=parse(d.tables);
+  const n=Object.keys(tables).length;
+  $('#title').textContent=d.label;
+  $('#meta').textContent=`${n} tabel · ${Object.keys(d.actors).length} aktor · ${Object.values(d.actors).flat().length} use case`;
+  $('#p-usecase').innerHTML=useCase(d);
+  $('#p-erd').innerHTML=erd(tables);
+  $('#p-db').innerHTML=copyBox('sqlbox','Skema PostgreSQL',sql(tables));
+  $('#p-api').innerHTML=api(tables,d);
+  $('#p-folder').innerHTML=copyBox('treebox','Struktur folder',folders(st,tables));
+  $('#p-tech').innerHTML=tech(st,d);
+  $('#p-arch').innerHTML=arch(st,d);
+  $('#p-time').innerHTML=timeline(d,n);
+  $('#tabs').innerHTML=TABS.map((t,i)=>`<button class="tab" role="tab" data-p="${t[0]}" aria-selected="${i===0}">${t[1]}</button>`).join('');
+
+  /* Sampul, ringkasan & judul bab untuk PDF */
+  const stName={next:'Next.js',node:'Node + React',laravel:'Laravel'}[st];
+  const DESC={usecase:'Aktor dan fitur utama yang dilayani sistem.',erd:'Entitas data dan hubungan antar tabel.',db:'Skema SQL siap pakai untuk PostgreSQL.',api:'Daftar endpoint REST beserta fungsinya.',folder:'Susunan direktori proyek yang disarankan.',tech:'Pilihan teknologi dan layanan pendukung.',arch:'Gambaran komponen dan alur antar layer.',time:'Perkiraan fase kerja dan durasinya.'};
+  const now=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  const stats=[[n,'Tabel'],[Object.keys(d.actors).length,'Aktor'],[Object.values(d.actors).flat().length,'Use case'],[stName,'Stack']];
+  $('#cv-kind').textContent='Rancangan Sistem';
+  $('#cv-title').textContent=d.label;
+  $('#cv-desc').textContent=text.length>200?text.slice(0,197)+'…':text;
+  $('#cv-date').textContent=now;
+  $('#cv-meta').innerHTML=stats.map(m=>`<div><b>${esc(m[0])}</b><span>${m[1]}</span></div>`).join('');
+  $('#intro').innerHTML=`<span class="eyebrow">Ringkasan</span><h2>Daftar isi</h2><p class="in-lead">${esc($('#cv-desc').textContent)}</p><div class="in-stats">${stats.map(m=>`<div><b>${esc(m[0])}</b><span>${m[1]}</span></div>`).join('')}</div><ol class="in-toc">${TABS.map((t,i)=>`<li><i>${String(i+1).padStart(2,'0')}</i><div><b>${t[1]}</b><span>${DESC[t[0]]}</span></div></li>`).join('')}</ol>`;
+  TABS.forEach((t,i)=>$('#p-'+t[0]).insertAdjacentHTML('afterbegin',`<div class="sec"><i>${String(i+1).padStart(2,'0')}</i><h2>${t[1]}</h2><p>${DESC[t[0]]}</p></div>`));
+
+  show('usecase');
+}
+function show(id){
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.p===id));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+id));
+}
+
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)show(b.dataset.p)});
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{$('#desc').value=c.dataset.t;$('#desc').focus()});
+$('#print').onclick=()=>{
+  const old=document.title;
+  document.title='Blueprint - '+$('#title').textContent; // jadi nama file PDF
+  window.print();
+  document.title=old;
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;
+  navigator.clipboard.writeText($('#'+b.dataset.copy).innerText).then(()=>{b.textContent='Tersalin';setTimeout(()=>b.textContent='Salin',1500)}).catch(()=>{})});
+
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const text=$('#desc').value.trim();
+  if(text.length<10){$('#desc').focus();$('#desc').placeholder='Tulis minimal satu kalimat tentang aplikasimu.';return}
+  $('#result').style.display='none';
+  const l=$('#loader');l.style.display='block';
+  const bar=l.querySelector('.bar i');bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';
+  setTimeout(()=>{l.style.display='none';build(text,$('#stack').value);$('#result').style.display='block';$('#result').scrollIntoView({behavior:'smooth'})},1700);
+});
+</script>
+</body>
+</html>
